@@ -9,7 +9,7 @@ Este archivo muestra cómo hacer llamadas a la API desde un frontend JavaScript/
 # ============================================
 
 API_URL = "http://localhost:8000"
-API_KEY = "homeapi_default_key_2024"  # La misma clave que en docker-compose.yml
+API_KEY = "<API_KEY>"  # La misma clave que en docker-compose.yml
 
 # Headers por defecto
 headers = {

@@ -88,9 +88,11 @@ So a Google outage never fails a `PUT`, and pending work survives a container re
 Environment variables, read at import time:
 
 - `DB_PATH` — SQLite file. Defaults to `<repo>/data/home_menu.db`; Docker sets `/data/home_menu.db`.
-- `API_KEY` — value expected in the `X-API-Key` header. Default `homeapi_default_key_2024`.
+- `API_KEY` — value expected in the `X-API-Key` header. **Required, no default**: without it the app
+  refuses to start (unless `DISABLE_API_KEY_AUTH` is set). Docker reads it from `.env` (see `.env.example`).
 - `DISABLE_API_KEY_AUTH` — `1`/`true`/`yes` turns auth off entirely. `run-api.ps1` sets it so the
-  `file://` frontend works locally.
+  `file://` frontend works locally. Never set it on a deployed server.
+- `CORS_ORIGINS` — comma-separated browser origins allowed to call the API. Default `*`.
 - `BRING_EMAIL` / `BRING_PASSWORD` — fallback Bring! credentials when the request body omits them.
 - `GOOGLE_CALENDAR_ENABLED` — `1`/`true`/`yes` activates the calendar sync. Off by default.
 - `GOOGLE_CALENDAR_ID` — the secondary calendar's id. Required; without it the sync stays off.
@@ -100,10 +102,14 @@ Environment variables, read at import time:
 - `CALENDAR_LUNCH_DURATION_MINUTES` / `CALENDAR_DINNER_DURATION_MINUTES` — default 60.
 - `CALENDAR_WORKER_POLL_SECONDS` — worker poll interval, default 20, floor 5.
 
-Public paths that skip auth: `/`, `/docs`, `/redoc`, `/openapi.json`. `OPTIONS` always passes.
+Public paths that skip auth (exact match, see `PUBLIC_PATHS` in `app/main.py`): `/`, `/docs`,
+`/docs/oauth2-redirect`, `/redoc`, `/openapi.json`. `OPTIONS` always passes. A rejected request gets a
+JSON 401 built in the middleware (raising `HTTPException` there would surface as a 500). The key is
+compared with `secrets.compare_digest`. `test_auth.py` covers all of this.
 
-The API key is hardcoded in `assets/js/app.js` alongside the base URL: `localhost:8000` when served
-from `file://` or localhost, `https://homeapi.beadpaws.es` otherwise. Bring's list UUID is hardcoded
+The API key is **not** in the frontend: `assets/js/app.js` asks for it once (`window.prompt`), keeps it in
+`localStorage` and asks again after a 401. The base URL is `localhost:8000` when served from `file://`
+or localhost, `https://homeapi.beadpaws.es` otherwise. Bring's list UUID is hardcoded
 too (`FIXED_BRING_LIST_UUID` in `routers/bring.py`); the `list_uuid` request field is accepted and
 then ignored.
 

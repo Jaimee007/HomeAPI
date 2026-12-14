@@ -120,7 +120,7 @@ Aquí puedes ver y probar todos los endpoints.
 
 **Crear categoría:**
 ```powershell
-$headers = @{"X-API-Key" = "homeapi_default_key_2024"}
+$headers = @{"X-API-Key" = "<API_KEY>"}
 Invoke-RestMethod -Uri "http://localhost:8000/categories" `
   -Method POST `
   -Headers $headers `
@@ -130,7 +130,7 @@ Invoke-RestMethod -Uri "http://localhost:8000/categories" `
 
 **Crear receta:**
 ```powershell
-$headers = @{"X-API-Key" = "homeapi_default_key_2024"}
+$headers = @{"X-API-Key" = "<API_KEY>"}
 $body = @{
     nombre = "Pasta Carbonara"
     precio = 8.50
@@ -146,7 +146,7 @@ Invoke-RestMethod -Uri "http://localhost:8000/meals" `
 
 **Obtener todas las recetas:**
 ```powershell
-$headers = @{"X-API-Key" = "homeapi_default_key_2024"}
+$headers = @{"X-API-Key" = "<API_KEY>"}
 Invoke-RestMethod -Uri "http://localhost:8000/meals" `
   -Method GET `
   -Headers $headers | ConvertTo-Json

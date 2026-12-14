@@ -106,7 +106,7 @@ uvicorn app.main:app --reload
 **Todos los endpoints (excepto `/`, `/docs`, `/openapi.json`, `/redoc`) requieren:**
 
 Header: `X-API-Key`
-Valor por defecto: `homeapi_default_key_2024`
+Valor por defecto: `<API_KEY>`
 
 ### Cambiar API Key en Docker:
 
@@ -167,14 +167,14 @@ Todas son editables y se pueden añadir nuevas.
 
 ```bash
 curl -X GET http://localhost:8000/meals \
-  -H "X-API-Key: homeapi_default_key_2024"
+  -H "X-API-Key: <API_KEY>"
 ```
 
 ### 2. Crear una comida
 
 ```bash
 curl -X POST http://localhost:8000/meals \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "nombre": "Pasta Carbonara",
@@ -187,7 +187,7 @@ curl -X POST http://localhost:8000/meals \
 
 ```bash
 curl -X POST http://localhost:8000/menu \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "mes": 4,
@@ -202,7 +202,7 @@ curl -X POST http://localhost:8000/menu \
 
 ```bash
 curl -X GET "http://localhost:8000/menu?mes=4&año=2026" \
-  -H "X-API-Key: homeapi_default_key_2024"
+  -H "X-API-Key: <API_KEY>"
 ```
 
 ## Pruebas
@@ -257,7 +257,7 @@ python test_api.py
 ## Variables de Entorno
 
 - `DB_PATH` - Ruta de la base de datos (defecto: `/app/data/home_menu.db`)
-- `API_KEY` - Clave de autenticación (defecto: `homeapi_default_key_2024`)
+- `API_KEY` - Clave de autenticación (defecto: `<API_KEY>`)
 
 ## Configuración en Proxmox
 
@@ -322,7 +322,7 @@ docker-compose up -d
 
 3. **Integrar con Frontend:**
    - Usar ejemplos de `API_EXAMPLES.md`
-   - Header requerido: `X-API-Key: homeapi_default_key_2024`
+   - Header requerido: `X-API-Key: <API_KEY>`
 
 4. **Personalizar:**
    - Cambiar API Key en `docker-compose.yml`

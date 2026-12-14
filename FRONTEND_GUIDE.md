@@ -61,7 +61,7 @@ Muestra en la barra lateral:
 ### Requisitos
 1. La API debe estar ejecutándose en `http://localhost:8000`
 2. Abre el archivo `index.html` en un navegador
-3. La API Key ya está configurada (`homeapi_default_key_2024`)
+3. La API Key ya está configurada (`<API_KEY>`)
 
 ### Flujo Típico
 
@@ -134,7 +134,7 @@ GET       /daily-menu/mes/{mes}/año/{año}  → Por mes/año
 ### Crear Categoría
 ```bash
 curl -X POST http://localhost:8000/categories \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{"nombre": "Dieta"}'
 ```
@@ -142,7 +142,7 @@ curl -X POST http://localhost:8000/categories \
 ### Crear Receta con Precio
 ```bash
 curl -X POST http://localhost:8000/meals \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "nombre": "Ensalada César",
@@ -154,7 +154,7 @@ curl -X POST http://localhost:8000/meals \
 ### Crear Menú Diario
 ```bash
 curl -X POST http://localhost:8000/daily-menu \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "mes": 4,

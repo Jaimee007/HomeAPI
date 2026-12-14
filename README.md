@@ -93,14 +93,14 @@ Todos los endpoints requieren el header `X-API-Key` con la clave correcta.
 
 ```bash
 curl -X GET http://localhost:8000/categories \
-  -H "X-API-Key: homeapi_default_key_2024"
+  -H "X-API-Key: <API_KEY>"
 ```
 
 ### 2. Crear una comida
 
 ```bash
 curl -X POST http://localhost:8000/meals \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "nombre": "Pasta Carbonara",
@@ -113,7 +113,7 @@ curl -X POST http://localhost:8000/meals \
 
 ```bash
 curl -X POST http://localhost:8000/menu \
-  -H "X-API-Key: homeapi_default_key_2024" \
+  -H "X-API-Key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "mes": 4,
@@ -128,13 +128,15 @@ curl -X POST http://localhost:8000/menu \
 
 ```bash
 curl -X GET http://localhost:8000/meals/category/1 \
-  -H "X-API-Key: homeapi_default_key_2024"
+  -H "X-API-Key: <API_KEY>"
 ```
 
 ## Variables de Entorno
 
 - `DB_PATH`: Ruta de la base de datos SQLite (por defecto: `/app/data/home_menu.db`)
-- `API_KEY`: Clave de autenticación (por defecto: `homeapi_default_key_2024`)
+- `API_KEY`: Clave de autenticación. **Obligatoria**, sin valor por defecto: sin ella la API no arranca.
+  Con Docker se lee de `.env` (copia `.env.example` y genera una con `openssl rand -hex 32`)
+- `CORS_ORIGINS`: Orígenes de navegador permitidos, separados por comas (por defecto: `*`)
 - `GOOGLE_CALENDAR_ENABLED` / `GOOGLE_CALENDAR_ID` y demás ajustes del calendario:
   ver [GOOGLE_CALENDAR_SETUP.md](GOOGLE_CALENDAR_SETUP.md)
 
@@ -249,7 +251,7 @@ docker-compose logs -f home-api
 ### Error 401 Unauthorized
 - Verificar que el header `X-API-Key` está presente
 - Verificar que la clave es correcta
-- Por defecto: `homeapi_default_key_2024`
+- La clave es la de `API_KEY` en `.env`; no hay valor por defecto. La web la pide una vez y la guarda en el navegador
 
 ## Desarrollo
 

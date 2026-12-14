@@ -1,2 +1,5 @@
 # Google service account credentials — never commit these
 secrets/*.json
+
+# Local secrets (API key, Bring!/Google ids)
+.env

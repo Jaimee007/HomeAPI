@@ -3,8 +3,12 @@
 Script de test para validar la estructura y funcionalidad básica de HomeAPI
 """
 
+import os
 import sys
 sys.path.insert(0, '.')
+
+# app.main refuses to start without a key; this one only exists for this script.
+os.environ.setdefault('API_KEY', 'test-api-key')
 
 def test_imports():
     """Verificar que todos los módulos se pueden importar correctamente"""
@@ -110,7 +114,7 @@ def test_api():
         print(f"  [OK] GET / - Status: 200")
         
         # Test: Autenticacion con API Key correcta
-        response = client.get("/categories", headers={"X-API-Key": "homeapi_default_key_2024"})
+        response = client.get("/categories", headers={"X-API-Key": os.environ["API_KEY"]})
         assert response.status_code == 200, f"Status esperado 200, obtuve {response.status_code}"
         print(f"  [OK] Autenticacion - Con API Key: 200")
         
@@ -118,7 +122,7 @@ def test_api():
         response = client.post(
             "/categories",
             json={"nombre": "Test Category", "descripcion": "Test"},
-            headers={"X-API-Key": "homeapi_default_key_2024"}
+            headers={"X-API-Key": os.environ["API_KEY"]}
         )
         assert response.status_code == 201, f"Status esperado 201, obtuve {response.status_code}"
         print(f"  [OK] POST /categories - Status: 201")
@@ -163,7 +167,7 @@ def main():
         print("\nProximos pasos:")
         print("  1. docker-compose up -d")
         print("  2. Acceder a http://localhost:8000/docs")
-        print("  3. Usar header: X-API-Key: homeapi_default_key_2024")
+        print("  3. Usar header: X-API-Key: <tu API_KEY>")
     else:
         print("\n[ERROR] Algunas pruebas fallaron. Revisar errores arriba.")
     

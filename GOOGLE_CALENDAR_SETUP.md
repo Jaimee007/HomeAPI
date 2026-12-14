@@ -88,7 +88,7 @@ Note the local path: the default `/secrets/google-service-account.json` is the c
 Check the integration is live:
 
 ```powershell
-curl -H "X-API-Key: homeapi_default_key_2024" http://localhost:8000/calendar/status
+curl -H "X-API-Key: <API_KEY>" http://localhost:8000/calendar/status
 ```
 
 `enabled` should be `true` and `calendar_id` should show your calendar.
@@ -97,7 +97,7 @@ Existing days are not published automatically — only changes made from now on 
 that already has a menu:
 
 ```powershell
-curl -X POST -H "X-API-Key: homeapi_default_key_2024" `
+curl -X POST -H "X-API-Key: <API_KEY>" `
   "http://localhost:8000/calendar/sync?mes=3&año=2026"
 ```
 

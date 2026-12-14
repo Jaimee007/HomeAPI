@@ -12,7 +12,34 @@ const getApiBaseUrl = () => {
         };
 
         const API_BASE_URL = getApiBaseUrl();
-        const API_KEY = 'homeapi_default_key_2024';
+
+        // The API key is not part of the page: it is asked once and kept in this browser (localStorage).
+        const API_KEY_STORAGE = 'homeapi_api_key';
+        const readStoredApiKey = () => {
+            try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
+        };
+        const askApiKey = (message) => {
+            const typed = (window.prompt(message) || '').trim();
+            if (typed) {
+                try { localStorage.setItem(API_KEY_STORAGE, typed); } catch (e) { /* kept for this page load only */ }
+            }
+            return typed;
+        };
+        let API_KEY = readStoredApiKey() || askApiKey('Introduce la clave de la API (HomeAPI):');
+
+        // A 401 from the API means the stored key is wrong or was rotated: forget it and ask again on reload.
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+            const response = await nativeFetch(input, init);
+            const url = typeof input === 'string' ? input : (input && input.url) || '';
+            if (response.status === 401 && url.startsWith(API_BASE_URL)) {
+                try { localStorage.removeItem(API_KEY_STORAGE); } catch (e) { /* nothing to forget */ }
+                if (window.confirm('La API ha rechazado la clave. ¿Introducir otra y recargar?')) {
+                    if (askApiKey('Introduce la clave de la API (HomeAPI):')) window.location.reload();
+                }
+            }
+            return response;
+        };
 
         class MenuApp {
             constructor() {
