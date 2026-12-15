@@ -36,7 +36,10 @@ def obtener_dia_menu(daily_menu_id: int):
 @router.put("/{daily_menu_id}", response_model=DailyMenuOut)
 def actualizar_dia_menu(daily_menu_id: int, payload: DailyMenuUpdate):
     """Actualizar las comidas asignadas a un día"""
-    menu = crud.actualizar_dia_menu(daily_menu_id, payload.meal_lunch_id, payload.meal_dinner_id)
+    try:
+        menu = crud.actualizar_dia_menu(daily_menu_id, payload.meal_lunch_id, payload.meal_dinner_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     if not menu:
         raise HTTPException(status_code=404, detail="Menú no encontrado")
     return menu

@@ -24,7 +24,7 @@ os.environ.pop("DISABLE_API_KEY_AUTH", None)
 from app.main import app  # noqa: E402
 
 
-def call(method, path, headers=None):
+def call(method, path, headers=None, payload=None):
     """One request straight into the ASGI app. Returns (status, response headers, parsed body or None)."""
     scope = {
         "type": "http",
@@ -40,9 +40,12 @@ def call(method, path, headers=None):
         "client": ("test", 1234),
     }
     out = {"status": None, "headers": {}, "body": b""}
+    raw = json.dumps(payload).encode() if payload is not None else b""
+    if payload is not None:
+        scope["headers"] += [(b"content-type", b"application/json"), (b"content-length", str(len(raw)).encode())]
 
     async def receive():
-        return {"type": "http.request", "body": b"", "more_body": False}
+        return {"type": "http.request", "body": raw, "more_body": False}
 
     async def send(message):
         if message["type"] == "http.response.start":
@@ -89,6 +92,17 @@ def main():
     results.append(check(f"GET /categories/ con clave -> 200 (fue {status})", status == 200))
     status, _, _ = call("GET", "/meals/", good)
     results.append(check(f"GET /meals/ con clave -> 200 (fue {status})", status == 200))
+
+    print("Plato inexistente en el menú diario")
+    status, _, body = call("POST", "/daily-menu/", good, {"mes": 12, "año": 2026, "dia": 1, "meal_lunch_id": 9999, "meal_dinner_id": None})
+    results.append(check(f"POST con plato inexistente -> 400 (fue {status})", status == 400 and "9999" in str(body)))
+    status, _, body = call("POST", "/daily-menu/", good, {"mes": 12, "año": 2026, "dia": 1, "meal_lunch_id": None, "meal_dinner_id": None})
+    results.append(check(f"POST sin platos -> 201 (fue {status})", status == 201))
+    menu_id = body["id"] if status == 201 else 0
+    status, _, body = call("PUT", f"/daily-menu/{menu_id}", good, {"meal_lunch_id": None, "meal_dinner_id": 9999})
+    results.append(check(f"PUT con plato inexistente -> 400 (fue {status})", status == 400))
+    status, _, body = call("PUT", "/daily-menu/424242", good, {"meal_lunch_id": None, "meal_dinner_id": None})
+    results.append(check(f"PUT de un día inexistente sigue siendo 404 (fue {status})", status == 404))
 
     print("Rutas públicas")
     for path in ("/", "/docs", "/openapi.json"):

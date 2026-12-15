@@ -429,9 +429,20 @@ def obtener_comidas_por_categoria(category_id: int) -> List[Dict[str, Any]]:
 
 
 # ==================== MENÚ DIARIO ====================
+def _require_meals_exist(cur, *meal_ids: Optional[int]) -> None:
+    """Reject an unknown meal id up front: the foreign key would fail with an opaque 500 otherwise."""
+    for meal_id in meal_ids:
+        if meal_id is None:
+            continue
+        cur.execute('SELECT 1 FROM meals WHERE id = ?', (meal_id,))
+        if not cur.fetchone():
+            raise ValueError(f"Comida no encontrada: {meal_id}")
+
+
 def crear_dia_menu(mes: int, año: int, dia: int, meal_lunch_id: Optional[int], meal_dinner_id: Optional[int]) -> Dict[str, Any]:
     with get_conn() as conn:
         cur = conn.cursor()
+        _require_meals_exist(cur, meal_lunch_id, meal_dinner_id)
         try:
             cur.execute('''
                 INSERT INTO daily_menu (mes, año, dia, meal_lunch_id, meal_dinner_id)
@@ -499,7 +510,8 @@ def actualizar_dia_menu(daily_menu_id: int, meal_lunch_id: Optional[int] = None,
         cur.execute('SELECT id FROM daily_menu WHERE id = ?', (daily_menu_id,))
         if not cur.fetchone():
             return None
-        
+        _require_meals_exist(cur, meal_lunch_id, meal_dinner_id)
+
         # Actualizar ambos campos en una sola query, permitiendo valores null
         cur.execute('''UPDATE daily_menu
                      SET meal_lunch_id = ?, meal_dinner_id = ?, updated_at = CURRENT_TIMESTAMP
